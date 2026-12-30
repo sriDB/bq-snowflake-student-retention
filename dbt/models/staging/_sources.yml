@@ -1,0 +1,17 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: "{{ var('raw_schema') }}"
+    description: >
+      Synthetic student records loaded as is from data/*.csv. Nothing here is
+      real student data.
+    tables:
+      - name: students
+      - name: programs
+      - name: terms
+      - name: courses
+      - name: enrollments
+      - name: lms_activity_daily
+      - name: advising_notes
+      - name: student_program_history

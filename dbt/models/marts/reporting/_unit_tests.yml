@@ -1,0 +1,29 @@
+unit_tests:
+  - name: test_complementary_suppression_hides_second_cell
+    description: >
+      One group has a single small cell (4 students). Hiding it alone would let
+      anyone recover it from the group total, so the next smallest cell (12)
+      must be hidden too. The other group has two small cells and needs no
+      complementary step.
+    model: rpt_retention_by_program_cohort
+    given:
+      - input: ref('agg_retention_by_program_cohort_demo')
+        rows:
+          - {program_id: P1, cohort_term_id: T01, race_ethnicity: A, students: 40, retained_students: 30}
+          - {program_id: P1, cohort_term_id: T01, race_ethnicity: B, students: 12, retained_students: 1}
+          - {program_id: P1, cohort_term_id: T01, race_ethnicity: C, students: 4,  retained_students: 3}
+          - {program_id: P2, cohort_term_id: T01, race_ethnicity: A, students: 50, retained_students: 35}
+          - {program_id: P2, cohort_term_id: T01, race_ethnicity: B, students: 3,  retained_students: 2}
+          - {program_id: P2, cohort_term_id: T01, race_ethnicity: C, students: 5,  retained_students: 5}
+      - input: ref('dim_program')
+        rows:
+          - {program_id: P1, program_name: Program One}
+          - {program_id: P2, program_name: Program Two}
+    expect:
+      rows:
+        - {program_id: P1, race_ethnicity: A, students: 40,   retention_rate: 0.75, is_suppressed: false}
+        - {program_id: P1, race_ethnicity: B, students: null, retention_rate: null, is_suppressed: true}
+        - {program_id: P1, race_ethnicity: C, students: null, retention_rate: null, is_suppressed: true}
+        - {program_id: P2, race_ethnicity: A, students: 50,   retention_rate: 0.7,  is_suppressed: false}
+        - {program_id: P2, race_ethnicity: B, students: null, retention_rate: null, is_suppressed: true}
+        - {program_id: P2, race_ethnicity: C, students: null, retention_rate: null, is_suppressed: true}

@@ -1,0 +1,2 @@
+# Local run and CI (DuckDB). Add dbt-bigquery or dbt-snowflake to run on a warehouse.
+dbt-duckdb>=1.9

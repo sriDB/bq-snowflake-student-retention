@@ -1,0 +1,43 @@
+name: student_retention
+version: "1.0.0"
+config-version: 2
+profile: student_retention
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+snapshot-paths: ["snapshots"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+flags:
+  send_anonymous_usage_stats: false
+  duckdb_float_as_double: true   # only affects the local DuckDB target
+
+vars:
+  raw_schema: raw
+  # Cells with fewer students than this are hidden in every published report.
+  suppression_threshold: 10
+
+# On BigQuery, dbt adds the query comment as job labels, so the benchmark
+# can find this project's jobs in INFORMATION_SCHEMA.JOBS.
+query-comment:
+  comment: "student_retention dbt run"
+  job-label: true
+
+models:
+  student_retention:
+    +query_tag: student_retention_bench   # Snowflake: tags queries for QUERY_HISTORY
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
+      restricted:
+        +schema: restricted   # row-level counts, only for authorized analysts
+      reporting:
+        +schema: reporting    # suppressed, safe to share

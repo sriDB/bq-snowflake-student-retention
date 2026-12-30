@@ -1,0 +1,26 @@
+# Copy to ~/.dbt/profiles.yml and fill in your own project / account.
+student_retention:
+  target: duckdb
+  outputs:
+    bigquery:
+      type: bigquery
+      method: oauth            # uses `gcloud auth application-default login`
+      project: your-gcp-project
+      dataset: student_retention
+      location: US
+      threads: 8
+      job_execution_timeout_seconds: 300
+    snowflake:
+      type: snowflake
+      account: your_account_identifier
+      user: your_user
+      authenticator: externalbrowser
+      role: TRANSFORMER
+      warehouse: TRANSFORM_XS
+      database: STUDENT_RETENTION
+      schema: ANALYTICS
+      threads: 8
+    duckdb:                    # free local target, also used by CI
+      type: duckdb
+      path: ../retention.duckdb
+      threads: 4

@@ -1,0 +1,56 @@
+version: 2
+
+models:
+  - name: dim_student
+    description: One row per (synthetic) student, with cohort and demographics.
+    columns:
+      - name: student_id
+        data_tests: [unique, not_null]
+      - name: cohort_term_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_terms'), field: term_id}
+
+  - name: dim_program
+    columns:
+      - name: program_id
+        data_tests: [unique, not_null]
+
+  - name: dim_student_program_scd2
+    description: Type 2 history of each student's program, valid_from inclusive, valid_to exclusive.
+    columns:
+      - name: student_program_sk
+        data_tests: [unique, not_null]
+      - name: program_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_program'), field: program_id}
+
+  - name: fct_lms_activity_daily
+    description: Daily LMS activity, built incrementally.
+
+  - name: fct_student_term
+    description: >
+      One row per student per enrolled term. Restricted: row-level education
+      records.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [student_id, term_id]
+    columns:
+      - name: program_id
+        data_tests: [not_null]
+      - name: credits_earned
+        data_tests:
+          - expression_is_true:
+              arguments:
+                expression: "credits_earned <= credits_attempted"
+
+  - name: rpt_retention_by_program_cohort
+    description: Shareable, suppressed retention by program, cohort and race/ethnicity.
+    columns:
+      - name: retention_rate
+        data_tests:
+          - expression_is_true:
+              arguments:
+                expression: "retention_rate is null or (retention_rate >= 0 and retention_rate <= 1)"

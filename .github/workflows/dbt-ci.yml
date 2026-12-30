@@ -1,0 +1,23 @@
+name: dbt build (DuckDB)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Generate synthetic data
+        run: python data_generator/generate_students.py --students 2000 --out data
+      - name: Load into DuckDB
+        run: python local/load_duckdb.py --data data --db retention.duckdb
+      - name: dbt build (models, snapshot, data tests, unit tests)
+        working-directory: dbt
+        run: dbt build --profiles-dir ci

@@ -1,0 +1,7 @@
+student_retention:
+  target: duckdb
+  outputs:
+    duckdb:
+      type: duckdb
+      path: ../retention.duckdb
+      threads: 4
